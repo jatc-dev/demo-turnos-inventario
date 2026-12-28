@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f3a93">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Demo de sistema: turnos e inventario | JATC.DEV</title>
+<meta name="description" content="Sistema de demostración de JATC.DEV con datos de ejemplo. Tuerca y Media es una ferretería inventada.">
+<style>
+@font-face{font-family:Barlow;src:url(fonts/barlow-500.woff2) format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:BarlowC;src:url(fonts/barlow-condensed-700.woff2) format('woff2');font-weight:700;font-display:swap}
+.jd{background:#1f2228;color:#e8eaee;font-size:15px;line-height:1.3;position:relative;z-index:5}
+.jd>div{width:min(1240px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;min-height:48px}
+.jd p{margin:0 auto 0 0;padding:8px 0}.jd a{color:inherit;display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-underline-offset:4px}
+@media(max-width:640px){.jd a+a{display:none}.jd>div{flex-wrap:nowrap}}
+.jf{background:#1f2228;color:#e8eaee;padding:clamp(40px,6vw,72px) 0;font-size:17px;line-height:1.5}
+.jf>div{width:min(1240px,100% - 32px);margin:auto;display:grid;gap:26px 60px}
+.jf h2{all:unset;display:block;font-size:26px;font-weight:700;line-height:1.2;margin-bottom:10px}.jf p{margin:0 0 10px;max-width:58ch}
+.jf a.c{display:inline-flex;align-items:center;min-height:52px;padding:0 74px 0 22px;margin-top:8px;background:#e8eaee;color:#1f2228;font-weight:700;text-decoration:none;clip-path:polygon(0 0,100% 0,calc(100% - 65px) 100%,0 100%)}
+.jf a.c:focus-visible{text-decoration:underline;outline:0}.jf li{margin:0 0 6px}.jf ul{margin:0;padding:0 0 0 20px}
+@media(min-width:820px){.jf>div{grid-template-columns:1fr}}
+
+:root{color-scheme:light;--az:#1f3a93;--na:#ff7a1a;--pa:#f6f1e2;--ink:#14204a;--li:#d9cfb4}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--pa);color:var(--ink);font:500 17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,.co{font-family:BarlowC,"Arial Narrow",sans-serif;font-weight:700;line-height:1}button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.w{width:min(1240px,100% - 32px);margin:auto}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* tablero perforado de ferretería */
+.cab{background:radial-gradient(circle at 12px 12px,#16296b 3.5px,#0000 4px) 0 0/24px 24px,var(--az);color:#fff8e6;padding:22px 0 0}
+.cab .w{display:grid;gap:18px}.cab h1{font-size:clamp(34px,9vw,54px);display:flex;gap:14px;align-items:center}.cab h1 svg{width:1em;height:1em;flex:none}
+.rol{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rol>span{width:100%}.rol button{min-height:46px;padding:0 16px;border:2px solid #fff8e6;background:var(--az);font-weight:700;border-radius:3px}.rol [aria-pressed=true]{background:var(--na);border-color:var(--na);color:var(--ink)}
+.tab{display:flex;gap:4px}.tab button{flex:1;min-height:54px;padding:0 8px;border:0;background:#fff8e6;color:var(--ink);font:700 23px BarlowC,sans-serif;border-radius:6px 6px 0 0;opacity:.72}.tab [aria-selected=true]{background:var(--pa);opacity:1;box-shadow:inset 0 5px var(--na)}.cab :focus-visible{outline-color:#fff8e6}.tab :focus-visible{outline-color:var(--ink);outline-offset:-5px}
+@media(min-width:860px){.cab .w{grid-template-columns:1fr auto;align-items:center}.rol>span{width:auto;margin-right:6px}.tab{grid-column:1/3}.tab button{flex:none;padding:0 34px}}
+main{padding:28px 0 60px;min-height:560px}.enc{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 30px;margin-bottom:18px}.enc h2{font-size:clamp(30px,6vw,42px)}
+.avi{background:#f7f6f2;border-left:0;padding:14px 18px;margin-bottom:18px;font-weight:700;display:flex;gap:12px;align-items:center}.avi::before{content:"!";font:700 24px/34px BarlowC;width:34px;height:34px;text-align:center;border-radius:50%;background:var(--na);flex:none}.avi.ok::before{content:"✓";background:#5fbf6b}
+.perm{font-size:16px;margin-bottom:14px}
+/* turnos: cada celda es el día de 7 a. m. a 7 p. m. */
+table{border-collapse:collapse;width:100%;table-layout:fixed}.tu th,.tu td{border-bottom:2px solid var(--li);padding:6px 4px;text-align:left}.tu thead th{font:700 19px BarlowC;padding-block:10px;border-color:var(--ink)}.tu tbody th{font-weight:700;font-size:18px}.tu .hh{width:86px;text-align:right;font-variant-numeric:tabular-nums}.tu .pasa{color:#b3261e}
+.ce{display:block;position:relative;width:100%;height:54px;border:0;padding:0;background:repeating-linear-gradient(90deg,#0000 0 calc(25% - 1px),var(--li) calc(25% - 1px) 25%);border-radius:4px}.ce:disabled{cursor:default}
+.ce i{position:absolute;top:4px;bottom:4px;font-style:normal;font-weight:700;font-size:15px;display:grid;place-content:center;border-radius:4px;transition:left .22s,right .22s}.ce.m i{left:0;right:41.7%;background:var(--na)}.ce.t i{left:41.7%;right:0;background:var(--az);color:#f7f6f2}.ce.l i{left:0;right:0;font-weight:500;color:#5a5f78}.ce:not(:disabled):hover i{filter:brightness(1.08)}
+.tu tfoot td,.tu tfoot th{border:0;font-size:15px;line-height:1.25;vertical-align:top;padding-top:10px}.tu .fa{color:#b3261e;font-weight:700}
+.dias{display:none;gap:4px;margin-bottom:8px}.dias button{flex:1;min-height:50px;border:0;background:#ebe3cb;font:700 19px BarlowC;border-radius:4px;position:relative}.dias [aria-pressed=true]{background:var(--ink);color:#fff8e6}.dias .fa::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#d6331f}
+@media(max-width:759px){.dias{display:flex}.tu [data-d]{display:none}.tu .ve{display:table-cell}.tu th:first-child{width:92px}.tu thead .ve{font-size:21px}}
+.ley{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:16px;font-size:16px}.ley span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;background:var(--c);border-radius:3px;vertical-align:-1px}
+/* inventario */
+.fil{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}.fil input[type=search]{min-height:48px;width:min(100%,280px);padding:0 14px;border:2px solid var(--ink);background:#f7f6f2;border-radius:3px}.fil label{display:flex;gap:10px;align-items:center;min-height:44px}.fil [type=checkbox]{width:24px;height:24px;accent-color:var(--az)}
+.inv{list-style:none;margin:0;padding:0}.inv li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-bottom:2px solid var(--li)}.inv b{font-size:19px;line-height:1.2;display:block}.inv small{font-size:16px}.inv .poco small{color:#b3261e;font-weight:700}
+.ba{position:relative;height:18px;background:#e6dcc0;grid-column:1/3;border-radius:2px}.ba i{position:absolute;inset:0 auto 0 0;background:var(--az);border-radius:2px;transition:width .25s}.poco .ba i{background:var(--na)}.ba u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.mo{display:flex;align-items:center;gap:6px}.mo output{font:700 30px BarlowC;min-width:58px;text-align:right}.mo button{min-width:48px;height:48px;border:2px solid var(--ink);background:none;font-weight:700;border-radius:3px;padding:0 10px}.mo button:hover:enabled{background:var(--ink);color:#fff8e6}.mo button:disabled{opacity:.3;cursor:default}
+.dos{display:grid;gap:36px 56px}@media(min-width:960px){.dos{grid-template-columns:1fr 330px}.inv li{grid-template-columns:250px 1fr auto}.ba{grid-column:2;grid-row:1}.mo{grid-column:3}}
+.log h3{font-size:25px;margin-bottom:8px}.log ol{list-style:none;margin:0;padding:0}.log li{padding:9px 0;border-bottom:2px solid var(--li)}
+/* reporte */
+.rep{background:#f7f6f2;padding:clamp(22px,5vw,52px);max-width:860px;border-top:10px solid var(--na)}.rep header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 30px;border-bottom:3px solid;padding-bottom:16px;margin-bottom:22px}.rep h2{font-size:34px}.rep h3{font-size:24px;margin:26px 0 6px}.rep td,.rep th{text-align:left;padding:8px 0;border-bottom:1px solid var(--li)}.rep td:last-child,.rep th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.re{min-height:46px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:0;margin-top:26px;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<div class="jd"><div><p>Demo de JATC.DEV, negocio inventado</p><a href="https://jatc.dev/#demos">Volver</a><a href="https://jatc.dev/#cotizar-sistema">Cotizar un sistema así</a></div></div>
+<header class="cab"><div class="w"><h1><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#ff7a1a" fill-rule="evenodd" d="M27 8h46l25 42-25 42H27L2 50zM50 30a20 20 0 1 0 0 40 20 20 0 0 0 0-40z"/></svg>Tuerca y Media</h1>
+<div class="rol" id="rol" role="group" aria-label="Tipo de usuario"><span>Entras como</span><button type="button" data-r="d">Rosa, dueña</button><button type="button" data-r="v">Iván, ventas</button><button type="button" data-r="b">Toño, bodega</button></div>
+<div class="tab" role="tablist" aria-label="Partes del sistema"><button type="button" role="tab" id="t-tu" aria-controls="p-tu">Turnos</button><button type="button" role="tab" id="t-in" aria-controls="p-in">Inventario</button><button type="button" role="tab" id="t-re" aria-controls="p-re">Reporte</button></div></div></header>
+<main><div class="w">
+<section id="p-tu" role="tabpanel" aria-labelledby="t-tu"><div class="enc"><h2>Semana del 4 al 10 de enero</h2></div><div class="avi" id="avi" aria-live="polite"></div><p class="perm" id="pt"></p><div class="dias" id="dias" role="group" aria-label="Día"></div><table class="tu" id="tu"></table>
+<div class="ley"><span style="--c:var(--na)">Mañana, 7 a. m. a 2 p. m.</span><span style="--c:var(--az)">Tarde, 12 a 7 p. m.</span></div></section>
+<section id="p-in" role="tabpanel" aria-labelledby="t-in" hidden><div class="enc"><h2>Inventario</h2><div class="fil"><input type="search" id="bu" placeholder="Buscar producto" aria-label="Buscar producto"><label><input type="checkbox" id="po">Solo lo que se está acabando</label></div></div><p class="perm" id="pi"></p><div class="dos"><ul class="inv" id="inv"></ul><div class="log"><h3>Últimos movimientos</h3><ol id="log" aria-live="polite"></ol></div></div></section>
+<section id="p-re" role="tabpanel" aria-labelledby="t-re" hidden></section>
+<button class="re" id="re" type="button">Volver a los datos de ejemplo</button>
+</div></main>
+<section class="jf"><div><div><h2>Demo de JATC.DEV</h2><p>El negocio, sus precios y sus datos son inventados. Nada de lo que escribas o elijas aquí se envía ni se guarda.</p><a class="c" href="https://jatc.dev/#cotizar-sistema">Cotizar un sistema así</a></div></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),D=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],DL=['el lunes','el martes','el miércoles','el jueves','el viernes','el sábado','el domingo'],N={m:'Mañana',t:'Tarde',l:'Libre'},pe=v=>'$'+String(v).replace(/\B(?=(\d{3})+$)/g,'.');
+const ROL={d:['Rosa','La dueña cambia turnos, registra entradas y salidas y ve el reporte.'],v:['Iván','Ventas consulta los turnos y registra lo que sale.'],b:['Toño','Bodega consulta los turnos y registra lo que entra.']};
+const T0=[['Rosa','mmmmmlm'],['Iván','ttttttl'],['Marcela','mmlmmmm'],['Toño','tttltml'],['Yuli','mtmttll']];
+const P0=[['Bombillo LED 9 W','unidades',34,20,80,6200,10],['Brocha de 3 pulgadas','unidades',7,10,40,7800,10],['Cemento gris','bultos de 50 kg',18,15,60,31000,10],['Cinta de teflón','rollos',52,24,100,1400,20],['Llave de paso de 1/2','unidades',5,8,30,14500,5],['Puntilla de 2 pulgadas','libras',41,20,90,5200,10],['Tornillo para drywall','cajas',12,12,50,9600,10],['Tubo PVC de 1/2','tramos',26,18,70,11300,10]];
+let rol='d',tab='tu',dia=5,T,P,L;
+const falta=d=>(d===6?['m']:['m','t']).map(k=>[k,Math.max(0,2-T.filter(p=>p[1][d]===k).length)]).filter(x=>x[1]);
+function turnos(){const ed=rol==='d';
+$('dias').innerHTML=D.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===dia}" class="${falta(i).length?'fa':''}">${d}</button>`).join('');
+const v=i=>i===dia?' class="ve"':'';
+$('tu').innerHTML=`<thead><tr><th scope="col">Persona</th>${D.map((d,i)=>`<th scope="col" data-d${v(i)}>${d} ${i+4}</th>`).join('')}<th scope="col" class="hh">Horas</th></tr></thead><tbody>${T.map((p,j)=>{const h=p[1].filter(x=>x!=='l').length*7;return`<tr><th scope="row">${p[0]}</th>${p[1].map((x,i)=>`<td data-d${v(i)}><button type="button" class="ce ${x}" data-j="${j}" data-i="${i}"${ed?'':' disabled'} aria-label="${p[0]}, ${D[i]}: ${N[x]}"><i>${N[x]}</i></button></td>`).join('')}<td class="hh${h>42?' pasa':''}"><b>${h}</b> de 42</td></tr>`}).join('')}</tbody><tfoot><tr><th scope="row">Cobertura</th>${D.map((d,i)=>{const f=falta(i);return`<td data-d${v(i)}><span class="${f.length?'fa':''}">${f.length?f.map(([k,n])=>`Falta ${n} en la ${N[k].toLowerCase()}`).join('. '):'Completa'}</span></td>`}).join('')}<td></td></tr></tfoot>`;
+const a=D.flatMap((_,i)=>falta(i).map(([k,n])=>`${n===1?'Falta 1 persona':`Faltan ${n} personas`} ${DL[i]} en la ${N[k].toLowerCase()}`)),e=T.filter(p=>p[1].filter(x=>x!=='l').length>6).map(p=>`${p[0]} pasa de 42 horas`),q=[...a,...e];
+$('avi').className='avi'+(q.length?'':' ok');$('avi').textContent=q.length?q.slice(0,2).join('. ')+(q.length>2?`. Y ${q.length-2} más.`:'.'):'La semana está cubierta y nadie pasa de 42 horas.';
+$('pt').textContent=ed?'Toca un turno para cambiarlo. Cada jornada necesita al menos 2 personas; el domingo solo se abre en la mañana.':ROL[rol][1]}
+function inv(){const q=$('bu').value.trim().toLowerCase(),l=P.map((p,i)=>[p,i]).filter(([p])=>p[0].toLowerCase().includes(q)&&(!$('po').checked||p[2]<p[3]));
+$('pi').textContent=ROL[rol][1];
+$('inv').innerHTML=l.map(([p,i])=>`<li class="${p[2]<p[3]?'poco':''}"><div><b>${p[0]}</b><small>${p[2]<p[3]?`Quedan ${p[2]}, mínimo ${p[3]}`:p[1]}</small></div><div class="mo"><button type="button" data-i="${i}" data-n="-1" aria-label="Registrar salida de ${p[0]}"${rol==='b'||!p[2]?' disabled':''}>−1</button><output>${p[2]}</output><button type="button" data-i="${i}" data-n="${p[6]}" aria-label="Registrar entrada de ${p[6]}, ${p[0]}"${rol==='v'||p[2]>=p[4]?' disabled':''}>+${p[6]}</button></div><div class="ba" aria-hidden="true"><i style="width:${Math.min(100,p[2]/p[4]*100)}%"></i><u style="left:${p[3]/p[4]*100}%"></u></div></li>`).join('')||'<li>No hay productos con esa búsqueda.</li>';
+$('log').innerHTML=L.slice(0,6).map(x=>`<li>${x}</li>`).join('')}
+function rep(){const f=P.filter(p=>p[2]<p[3]);$('p-re').innerHTML=rol!=='d'?'<div class="avi">Solo la dueña puede ver el reporte. Cambia de usuario arriba para abrirlo.</div>':`<div class="rep"><header><div><h2>Reporte semanal</h2><p>Tuerca y Media, 4 al 10 de enero de 2027</p></div><b>N.º 0001</b></header><h3>Horas por persona</h3><table><tbody>${T.map(p=>`<tr><td>${p[0]}</td><td>${p[1].filter(x=>x!=='l').length*7} horas</td></tr>`).join('')}</tbody></table><h3>Para comprar</h3><table><tbody>${f.map(p=>`<tr><td>${p[0]}</td><td>${p[4]-p[2]} ${p[1]}</td></tr>`).join('')||'<tr><td>Nada por ahora</td><td></td></tr>'}</tbody></table><h3>Valor del inventario</h3><table><tbody><tr><td>A precio de costo</td><td><b>${pe(P.reduce((a,p)=>a+p[2]*p[5],0))}</b></td></tr></tbody></table></div><p class="perm" style="margin-top:16px">En un sistema real, este reporte se descarga en PDF o Excel.</p>`}
+function todo(){document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===rol));for(const k of['tu','in','re']){$('p-'+k).hidden=k!==tab;$('t-'+k).setAttribute('aria-selected',k===tab);$('t-'+k).tabIndex=k===tab?0:-1}turnos();inv();rep()}
+function cero(){T=T0.map(([n,s])=>[n,[...s]]);P=P0.map(p=>[...p]);L=['Iván registró la salida de 1: Brocha de 3 pulgadas','Toño registró la entrada de 10: Tubo PVC de 1/2'];$('bu').value='';$('po').checked=false;todo()}
+$('rol').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rol=b.dataset.r;todo()}});
+const tl=document.querySelector('.tab');tl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.id.slice(2);todo()}});
+tl.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(!s)return;const k=['tu','in','re'];tab=k[(k.indexOf(tab)+s+3)%3];todo();$('t-'+tab).focus()});
+$('dias').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dia=+b.dataset.i;turnos();$('dias').children[dia].focus()}});
+$('tu').addEventListener('click',e=>{const b=e.target.closest('.ce');if(!b)return;const{i,j}=b.dataset;T[j][1][i]={m:'t',t:'l',l:'m'}[T[j][1][i]];turnos();rep();$('tu').querySelector(`[data-j="${j}"][data-i="${i}"]`).focus()});
+$('inv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.i],n=+b.dataset.n,q=n<0?n:Math.min(n,p[4]-p[2]);p[2]+=q;L.unshift(`${ROL[rol][0]} registró la ${q<0?'salida':'entrada'} de ${Math.abs(q)}: ${p[0]}`);inv();rep();$('inv').querySelector(`[data-i="${b.dataset.i}"][data-n="${b.dataset.n}"]`)?.focus()});
+$('bu').addEventListener('input',inv);$('po').addEventListener('change',inv);$('re').addEventListener('click',cero);
+cero();
+}
+</script>
+</body>
+</html>
